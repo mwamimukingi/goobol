@@ -5,7 +5,7 @@ import {
   Sparkles, AlertTriangle, Lightbulb, ChevronRight
 } from 'lucide-react';
 
-const apiKey = "AIzaSyBlbNan6y0xyzY2ZlQwd_naYwRCDoH8LwM"; 
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 // Contexte métier Goobol enrichi pour l'IA
 const GOOBOL_CONTEXT = `

@@ -5,6 +5,7 @@ import {
   TrendingUp, DollarSign, RefreshCw, Terminal, 
   Clock, ShieldCheck, AlertTriangle, Play, Pause, Palette, ArrowUpRight
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function AdminSupervisionGlobale() {
   const [loading, setLoading] = useState(true);
@@ -31,12 +32,18 @@ export default function AdminSupervisionGlobale() {
     avgTransaction: 245
   });
 
-  const SUPERVISION_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/supervision_api.php';
+  const SUPERVISION_API = API_ENDPOINTS.SUPERVISION;
 
   useEffect(() => {
+    const session = localStorage.getItem('user_session');
+    if (!session) { window.location.href = '/login'; return; }
+    try {
+      const u = JSON.parse(session);
+      if (u.role !== 'super_admin' && u.role !== 'admin') { window.location.href = '/login'; return; }
+    } catch { window.location.href = '/login'; return; }
+
     fetchMetrics();
     
-    // Simuler le flux en temps réel (STK Push, requêtes, CPU) toutes les 3 secondes si actif
     const interval = setInterval(() => {
       if (isLive) {
         simulateLiveMetrics();

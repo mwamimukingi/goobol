@@ -3,6 +3,7 @@ import {
   ChevronRight, AlertCircle, Info, Mail, CheckCircle, ArrowLeft, 
   Tag, Package, X, Star, ShoppingBag, Briefcase, CreditCard 
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function Login() {
   const [view, setView] = useState('login'); 
@@ -26,7 +27,7 @@ export default function Login() {
   const [selectedPlan, setSelectedPlan] = useState(""); // standard, basique, pro
   const [userIdToPay, setUserIdToPay] = useState(null);
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php';
+  const API_URL = API_ENDPOINTS.AUTH;
 
   const switchView = (newView) => {
     setView(newView); setStep(1); setProStep(1); setCsMode('menu');

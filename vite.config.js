@@ -10,8 +10,6 @@ export default defineConfig({
   server: {
     host: true,
     strictPort: true, 
-    allowedHosts: ['.loca.lt'], // Autorise localtunnel
-    cors: true, 
     hmr: {
       clientPort: 443
     }

@@ -6,6 +6,7 @@ import {
   Search, TrendingUp, AlertTriangle, Palette, 
   Percent, Database
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function SuperAdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -13,7 +14,7 @@ export default function SuperAdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   // Configuration API
-  const ADMIN_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_api.php';
+  const ADMIN_API_URL = API_ENDPOINTS.ADMIN;
 
   // États des données connectées
   const [systemStats, setSystemStats] = useState({
@@ -22,8 +23,23 @@ export default function SuperAdminDashboard() {
   const [usersList, setUsersList] = useState([]);
   const [shopsList, setShopsList] = useState([]);
 
-  // ================= CHARGEMENT DES DONNÉES (FETCH API) =================
+  // ================= AUTH GUARD =================
   useEffect(() => {
+    const session = localStorage.getItem('user_session');
+    if (!session) {
+      window.location.href = '/login';
+      return;
+    }
+    try {
+      const userData = JSON.parse(session);
+      if (userData.role !== 'super_admin' && userData.role !== 'admin') {
+        window.location.href = '/login';
+        return;
+      }
+    } catch {
+      window.location.href = '/login';
+      return;
+    }
     fetchAllData();
   }, []);
 

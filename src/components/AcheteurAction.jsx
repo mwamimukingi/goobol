@@ -4,6 +4,7 @@ import {
   Clock, Truck, ArrowLeft, Send, ShieldAlert, 
   MessageSquare, ThumbsUp, HelpCircle, RefreshCw
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'blue' }) {
   const [loading, setLoading] = useState(true);
@@ -24,7 +25,7 @@ export default function AcheteurActions({ orderId, onBack, currentUser, themeCol
   const [disputeCategory, setDisputeCategory] = useState("non_conforme"); // non_conforme, non_recu, defectueux
   const [submitting, setSubmitting] = useState(false);
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/acheteur_action_api.php';
+  const API_URL = API_ENDPOINTS.ACHETEUR_ACTION;
 
   useEffect(() => {
     fetchOrderDetail();

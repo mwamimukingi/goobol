@@ -4,6 +4,7 @@ import {
   CheckCircle, ArrowLeft, Tag, UserPlus, Package, Send, X, Clock,
   Briefcase, Star, ShoppingBag
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function Logine() {
   const [view, setView] = useState('login'); 
@@ -29,7 +30,7 @@ export default function Logine() {
   const [companyName, setCompanyName] = useState("");
   const [selectedPlan, setSelectedPlan] = useState(""); // standard, basique, pro
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php';
+  const API_URL = API_ENDPOINTS.AUTH;
 
   useEffect(() => {
     if (csMode === 'chat') chatEndRef.current?.scrollIntoView({ behavior: "smooth" });

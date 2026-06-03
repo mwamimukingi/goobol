@@ -4,6 +4,7 @@ import {
   Store, ShieldCheck, Truck, ShieldAlert, Info, HelpCircle 
 } from 'lucide-react';
 import { StarRating } from '../Home.jsx';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function ProductDetail({ selectedProduct, isAddedToCart, addToCart, navigateTo }) {
   const [activeTab, setActiveTab] = useState('description');
@@ -14,7 +15,7 @@ export default function ProductDetail({ selectedProduct, isAddedToCart, addToCar
   const chatEndRef = useRef(null);
 
   // Configuration de l'API de chat unifiée
-  const API_CHAT_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/chat_client_api.php';
+  const API_CHAT_URL = API_ENDPOINTS.CHAT_CLIENT;
   const idClientActuel = 1; // ID de session simulé
 
   // Formater le prix pour afficher les centimes en petit
