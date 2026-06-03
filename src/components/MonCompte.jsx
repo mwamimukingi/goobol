@@ -5,6 +5,7 @@ import {
   Clock, Truck, CheckCircle2, AlertTriangle, LogOut, ShieldCheck,
   Star, Send, ShieldAlert, ArrowLeft, RefreshCw, Save
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 // =========================================================================
 // SOUS-COMPOSANT INTERACTIF : GESTION DE RECEPTION, QUALITE & LITIGES (AcheteurActions)
@@ -35,14 +36,15 @@ function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'orange', 
   const fetchOrderDetail = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}?action=get_order_status&order_id=${orderId}`);
-      const data = await res.json();
+      const data = await apiFetch(`${API_URL}?action=get_order_status&order_id=${orderId}`);
       if (data.success) {
         setOrderDetail(data.order);
       } else {
         loadFallbackOrder();
       }
     } catch (err) {
+      console.error("Échec du chargement du détail commande :", err.message);
+      setErrorMsg("Impossible de charger les détails. Mode démonstration actif.");
       loadFallbackOrder();
     } finally {
       setLoading(false);
@@ -69,6 +71,7 @@ function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'orange', 
   const handleConfirmReceipt = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setErrorMsg("");
     const payload = {
       order_id: orderId,
       id_client: currentUser.id,
@@ -79,20 +82,21 @@ function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'orange', 
     };
 
     try {
-      const res = await fetch(`${API_URL}?action=confirm_and_rate`, {
+      const data = await apiFetch(`${API_URL}?action=confirm_and_rate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
       if (data.success) {
         setSuccessMsg("Réception validée et fonds débloqués !");
         fetchOrderDetail();
         if (onRefresh) onRefresh();
       } else {
+        setErrorMsg(data.message || "Échec de la confirmation.");
         simulateConfirmLocal();
       }
     } catch (err) {
+      setErrorMsg(`Erreur réseau : ${err.message}`);
       simulateConfirmLocal();
     } finally {
       setSubmitting(false);
@@ -112,6 +116,7 @@ function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'orange', 
       return;
     }
     setSubmitting(true);
+    setErrorMsg("");
 
     const payload = {
       order_id: orderId,
@@ -124,20 +129,21 @@ function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'orange', 
     };
 
     try {
-      const res = await fetch(`${API_URL}?action=declare_dispute`, {
+      const data = await apiFetch(`${API_URL}?action=declare_dispute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
       if (data.success) {
         setSuccessMsg("Litige ouvert. Les fonds sous séquestre sont gelés.");
         fetchOrderDetail();
         if (onRefresh) onRefresh();
       } else {
+        setErrorMsg(data.message || "Échec de l'ouverture du litige.");
         simulateDisputeLocal();
       }
     } catch (err) {
+      setErrorMsg(`Erreur réseau : ${err.message}`);
       simulateDisputeLocal();
     } finally {
       setSubmitting(false);
@@ -285,8 +291,7 @@ export default function App() {
     setLoading(true);
     try {
       // Récupérer le profil et l'historique d'achat connecté à MySQL
-      const resProfile = await fetch(`${API_URL}?action=get_profile&client_id=${currentUser.id}`);
-      const dataProfile = await resProfile.json();
+      const dataProfile = await apiFetch(`${API_URL}?action=get_profile&client_id=${currentUser.id}`);
       if (dataProfile.success) {
         setCurrentUser({
           id: dataProfile.profile.id_user,
@@ -297,15 +302,14 @@ export default function App() {
         });
       }
 
-      const resOrders = await fetch(`${API_URL}?action=get_client_orders&client_id=${currentUser.id}`);
-      const dataOrders = await resOrders.json();
+      const dataOrders = await apiFetch(`${API_URL}?action=get_client_orders&client_id=${currentUser.id}`);
       if (Array.isArray(dataOrders)) {
         setOrders(dataOrders);
       } else {
         loadFallbackOrders();
       }
     } catch (err) {
-      console.warn("API Déconnectée, basculement en mode démonstration locale.");
+      console.error("Échec du chargement des données client :", err.message);
       loadFallbackOrders();
     } finally {
       setLoading(false);
@@ -341,7 +345,7 @@ export default function App() {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_URL}?action=update_profile`, {
+      const data = await apiFetch(`${API_URL}?action=update_profile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -350,14 +354,14 @@ export default function App() {
           adresse: currentUser.adresseParDefaut
         })
       });
-      const data = await res.json();
       if (data.success) {
         setSuccessMsg("Vos informations de sécurité Goobol ont été mises à jour !");
         setTimeout(() => setSuccessMsg(""), 4000);
+      } else {
+        setSuccessMsg("");
       }
     } catch (err) {
-      setSuccessMsg("Informations sauvegardées localement (Mode démo).");
-      setTimeout(() => setSuccessMsg(""), 4000);
+      console.error("Échec de la mise à jour du profil :", err.message);
     }
   };
 

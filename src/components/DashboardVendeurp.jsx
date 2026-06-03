@@ -6,6 +6,7 @@ import {
   Trash2, Eye, ShoppingBag, Truck, MapPin, 
   Upload, Save, AlertCircle, X, ArrowUpRight, Palette
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function DashboardVendeur() {
   // Navigation principale de la console
@@ -68,10 +69,10 @@ export default function DashboardVendeur() {
   // Fonction de récupération des données depuis l'API PHP
   const fetchBoutiqueData = async (user) => {
     setLoading(true);
+    setErrorMsg("");
     try {
       // Étape A : On cherche la boutique associée à l'ID utilisateur
-      const responseBoutique = await fetch(`http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php?action=get_boutique&user_id=${user.id_user || user.id}`);
-      const dataBoutique = await responseBoutique.json();
+      const dataBoutique = await apiFetch(`http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php?action=get_boutique&user_id=${user.id_user || user.id}`);
       
       let boutiqueId = null;
       if (dataBoutique.success) {
@@ -88,14 +89,12 @@ export default function DashboardVendeur() {
 
       // Étape B : Si on a un ID de boutique, on récupère ses produits et ses commandes
       if (boutiqueId) {
-        const resProducts = await fetch(`${API_URL}?action=boutique_products&boutique_id=${boutiqueId}`);
-        const dataProducts = await resProducts.json();
+        const dataProducts = await apiFetch(`${API_URL}?action=boutique_products&boutique_id=${boutiqueId}`);
         if (Array.isArray(dataProducts)) {
           setMyProducts(dataProducts);
         }
 
-        const resOrders = await fetch(`${API_URL}?action=boutique_orders&boutique_id=${boutiqueId}`);
-        const dataOrders = await resOrders.json();
+        const dataOrders = await apiFetch(`${API_URL}?action=boutique_orders&boutique_id=${boutiqueId}`);
         if (Array.isArray(dataOrders)) {
           setClientOrders(dataOrders);
         }
@@ -104,7 +103,8 @@ export default function DashboardVendeur() {
         loadOfflineMockData();
       }
     } catch (err) {
-      console.warn("API hors-ligne. Utilisation des données simulées locales.");
+      console.error("Échec du chargement des données boutique :", err.message);
+      setErrorMsg("Impossible de charger les données. Mode démonstration actif.");
       loadOfflineMockData();
     } finally {
       setLoading(false);
@@ -149,21 +149,21 @@ export default function DashboardVendeur() {
     };
 
     try {
-      const response = await fetch(`${API_URL}?action=products`, {
+      const resData = await apiFetch(`${API_URL}?action=products`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const resData = await response.json();
       
       if (resData.success) {
         showSuccessAlert("Le catalogue a bien été mis à jour.");
         fetchBoutiqueData(vendorUser);
       } else {
-        // Application locale si l'API est hors ligne
+        setErrorMsg(resData.message || "Échec de la mise à jour du catalogue.");
         applyProductChangesLocally();
       }
     } catch (err) {
+      setErrorMsg(`Erreur réseau : ${err.message}`);
       applyProductChangesLocally();
     }
     setIsModalOpen(false);
@@ -190,61 +190,69 @@ export default function DashboardVendeur() {
     if (!window.confirm("Voulez-vous retirer cet article de la plateforme Goobol ?")) return;
 
     try {
-      const response = await fetch(`${API_URL}?action=delete_product&id=${id}`);
-      const resData = await response.json();
+      const resData = await apiFetch(`${API_URL}?action=delete_product&id=${id}`);
       if (resData.success) {
         showSuccessAlert("Article supprimé.");
         fetchBoutiqueData(vendorUser);
       } else {
+        setErrorMsg(resData.message || "Échec de la suppression.");
         setMyProducts(myProducts.filter(p => p.id !== id));
       }
     } catch (err) {
+      setErrorMsg(`Erreur réseau : ${err.message}`);
       setMyProducts(myProducts.filter(p => p.id !== id));
-      showSuccessAlert("Supprimé localement (Mode Démo).");
     }
   };
 
   // ================= SUIVI ET ROUTAGE LOGISTIQUE =================
   const updateOrderStatus = async (orderId, newStatus) => {
+    const previousOrders = [...clientOrders];
+    setClientOrders(clientOrders.map(o => o.id === orderId ? { ...o, statutLogistique: newStatus } : o));
+    
     try {
-      const response = await fetch(`${API_URL}?action=update_delivery`, {
+      const resData = await apiFetch(`${API_URL}?action=update_delivery`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ commande_id: orderId, statut: newStatus })
       });
-      const resData = await response.json();
       if (resData.success) {
         showSuccessAlert("Statut logistique mis à jour avec succès.");
+      } else {
+        setClientOrders(previousOrders);
+        setErrorMsg("Échec de la mise à jour du statut logistique.");
       }
     } catch (err) {
-      console.warn("Échec d'envoi réseau du statut logistique. Mise à jour locale.");
+      setClientOrders(previousOrders);
+      setErrorMsg(`Erreur réseau : ${err.message}`);
     }
-    setClientOrders(clientOrders.map(o => o.id === orderId ? { ...o, statutLogistique: newStatus } : o));
   };
 
   // ================= MISE À JOUR ABONNEMENTS ET PARAMÈTRES =================
   const handleUpgradePlan = async (planName) => {
     setIsUpgrading(true);
     try {
-      await fetch(`http://localhost/goobol_api/auth_api.php?action=update_forfait`, {
+      const data = await apiFetch(`http://localhost/goobol_api/auth_api.php?action=update_forfait`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: vendorUser.id_user || vendorUser.id, forfait: planName })
       });
+      if (data.success) {
+        setCurrentPlan(planName);
+        showSuccessAlert(`Votre boutique utilise maintenant le Forfait ${planName.toUpperCase()}`);
+      } else {
+        setErrorMsg(data.message || "Échec de la mise à jour du forfait.");
+      }
     } catch (e) {
-      console.warn("Mise à jour du forfait simulée localement.");
-    }
-    setTimeout(() => {
-      setCurrentPlan(planName);
+      setErrorMsg(`Erreur réseau lors de la mise à jour du forfait : ${e.message}`);
+    } finally {
       setIsUpgrading(false);
-      showSuccessAlert(`Votre boutique utilise maintenant le Forfait ${planName.toUpperCase()}`);
-    }, 1000);
+    }
   };
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`http://localhost/goobol_api/auth_api.php?action=update_boutique`, {
+      const data = await apiFetch(`http://localhost/goobol_api/auth_api.php?action=update_boutique`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -255,14 +263,13 @@ export default function DashboardVendeur() {
           description: shopProfile.description
         })
       });
-      const data = await res.json();
       if (data.success) {
         showSuccessAlert("Informations de l'entreprise enregistrées en base de données.");
       } else {
-        showSuccessAlert("Paramètres mis à jour localement (Démo).");
+        setErrorMsg(data.message || "Échec de l'enregistrement des paramètres.");
       }
     } catch (err) {
-      showSuccessAlert("Paramètres enregistrés localement (Mode Démo).");
+      setErrorMsg(`Erreur réseau : ${err.message}`);
     }
   };
 

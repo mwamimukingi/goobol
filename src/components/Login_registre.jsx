@@ -4,6 +4,7 @@ import {
   CheckCircle, ArrowLeft, Tag, UserPlus, Package, Send, X, Clock,
   Briefcase, Star, ShoppingBag
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function Login_registre() {
   const [view, setView] = useState('login'); 
@@ -47,38 +48,35 @@ export default function Login_registre() {
     if (!password) return setError("Veuillez saisir votre mot de passe");
     
     try {
-        const res = await fetch(`${API_URL}?action=login`, {
+        const data = await apiFetch(`${API_URL}?action=login`, {
             method: 'POST',
             body: JSON.stringify({ email, password })
         });
-        const data = await res.json();
         if(data.success) {
             alert(`Connecté avec succès en tant que ${data.role} !`);
-            // Ici tu peux rediriger vers le Dashboard : window.location.href = '/admin';
         } else {
-            setError(data.message);
+            setError(data.message || "Identifiants invalides.");
         }
-    } catch (err) { setError("Erreur de connexion au serveur."); }
+    } catch (err) { setError(`Erreur de connexion : ${err.message}`); }
   };
 
   const handleRegisterClient = async (e) => {
     e.preventDefault();
     try {
-        const res = await fetch(`${API_URL}?action=register_client`, {
+        const data = await apiFetch(`${API_URL}?action=register_client`, {
             method: 'POST',
             body: JSON.stringify({ name, email, password })
         });
-        const data = await res.json();
         if(data.success) {
             setSuccessMsg(data.message);
             setTimeout(() => switchView('login'), 2000);
-        } else setError(data.message);
-    } catch (err) { setError("Erreur serveur."); }
+        } else setError(data.message || "L'inscription a échoué.");
+    } catch (err) { setError(`Erreur serveur : ${err.message}`); }
   };
 
   const handleRegisterPro = async () => {
     try {
-        const res = await fetch(`${API_URL}?action=register_pro`, {
+        const data = await apiFetch(`${API_URL}?action=register_pro`, {
             method: 'POST',
             body: JSON.stringify({ 
                 email: proEmail, 
@@ -87,21 +85,20 @@ export default function Login_registre() {
                 plan: selectedPlan 
             })
         });
-        const data = await res.json();
         if(data.success) setProStep(4);
-        else setError(data.message);
-    } catch (err) { setError("Erreur serveur."); }
+        else setError(data.message || "L'inscription pro a échoué.");
+    } catch (err) { setError(`Erreur serveur : ${err.message}`); }
   };
 
   const handleSendSupportEmail = async () => {
     try {
-        await fetch(`${API_URL}?action=support`, {
+        await apiFetch(`${API_URL}?action=support`, {
             method: 'POST',
             body: JSON.stringify({ subject: "Demande de contact", message: supportMessage, email: supportEmail })
         });
         setSuccessMsg("Votre message a été envoyé. Nous vous répondrons sous 24h.");
         setCsMode('menu');
-    } catch (err) { setError("Erreur d'envoi."); }
+    } catch (err) { setError(`Erreur d'envoi : ${err.message}`); }
   };
 
   // ================= RENDER ================= //

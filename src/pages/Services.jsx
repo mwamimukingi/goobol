@@ -5,6 +5,7 @@ import {
   User, MessageSquare, Send, ChevronDown, ChevronUp, 
   Phone, Mail, MapPin, CheckCircle2, AlertCircle, ArrowLeft, Menu
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi Elisée" } }) {
   const navigate = useNavigate(); // Déclaration de la fonction de navigation de react-router-dom
@@ -71,19 +72,20 @@ export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi El
     };
 
     try {
-      const res = await fetch(`${API_URL}?action=send_support_message`, {
+      const data = await apiFetch(`${API_URL}?action=send_support_message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
       if (data.success) {
         showSuccessToast("Votre demande d'assistance a bien été enregistrée. Un agent vous contactera.");
         setSupportForm({ sujet: "logistique", message: "" });
       } else {
+        setErrorMsg(data.message || "Échec de l'envoi du ticket de support.");
         simulateSupportLocal();
       }
     } catch (err) {
+      setErrorMsg(`Erreur réseau : ${err.message}`);
       simulateSupportLocal();
     } finally {
       setSubmitting(false);

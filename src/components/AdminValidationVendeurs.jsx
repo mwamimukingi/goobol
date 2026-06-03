@@ -5,11 +5,13 @@ import {
   Search, AlertTriangle, FileText, DollarSign, 
   UserCheck, ShieldCheck, Mail, Phone, MapPin, Palette
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function AdminValidationVendeurs() {
   const [loading, setLoading] = useState(true);
   const [themeColor, setThemeColor] = useState('blue'); // Thème dynamique issu des paramètres
   const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const ADMIN_VENDEURS_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_vendeurs_api.php';
 
@@ -24,16 +26,17 @@ export default function AdminValidationVendeurs() {
 
   const fetchPendingVendors = async () => {
     setLoading(true);
+    setErrorMsg("");
     try {
-      const res = await fetch(`${ADMIN_VENDEURS_API}?action=get_pending_vendors`);
-      const data = await res.json();
+      const data = await apiFetch(`${ADMIN_VENDEURS_API}?action=get_pending_vendors`);
       if (data.success) {
         setPendingVendors(data.vendors);
       } else {
         loadFallbackVendors();
       }
     } catch (err) {
-      console.warn("API hors-ligne. Chargement des données d'approbation simulées.");
+      console.error("Échec du chargement des vendeurs en attente :", err.message);
+      setErrorMsg("Impossible de charger les vendeurs. Mode démonstration actif.");
       loadFallbackVendors();
     } finally {
       setLoading(false);
@@ -69,39 +72,48 @@ export default function AdminValidationVendeurs() {
 
   // ================= ACTION ADMINISTRATIVE : APPROBATION VENDEUR =================
   const handleApproveVendor = async (idUser, nomBoutique) => {
+    const previousList = [...pendingVendors];
+    
     // UI Optimiste : On retire le vendeur de la liste d'attente instantanément
     setPendingVendors(pendingVendors.filter(v => v.id_user !== idUser));
     showSuccessToast(`Le compte de la boutique "${nomBoutique}" a été approuvé et activé !`);
 
     try {
-      const response = await fetch(`${ADMIN_VENDEURS_API}?action=approve_vendor`, {
+      const data = await apiFetch(`${ADMIN_VENDEURS_API}?action=approve_vendor`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: idUser })
       });
-      const data = await response.json();
       if (!data.success) {
-        fetchPendingVendors(); // Recharger en cas d'erreur API
+        setPendingVendors(previousList);
+        setErrorMsg(`Échec de l'approbation de "${nomBoutique}".`);
       }
     } catch (err) {
-      console.warn("Approbation effectuée localement (Mode Démo).");
+      setPendingVendors(previousList);
+      setErrorMsg(`Erreur réseau lors de l'approbation : ${err.message}`);
     }
   };
 
   const handleRejectVendor = async (idUser, nomBoutique) => {
     if (!window.confirm(`Voulez-vous rejeter l'inscription de "${nomBoutique}" ?`)) return;
 
+    const previousList = [...pendingVendors];
     setPendingVendors(pendingVendors.filter(v => v.id_user !== idUser));
     showSuccessToast(`L'inscription de "${nomBoutique}" a été rejetée.`);
 
     try {
-      await fetch(`${ADMIN_VENDEURS_API}?action=reject_vendor`, {
+      const data = await apiFetch(`${ADMIN_VENDEURS_API}?action=reject_vendor`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: idUser })
       });
+      if (!data.success) {
+        setPendingVendors(previousList);
+        setErrorMsg(`Échec du rejet de "${nomBoutique}".`);
+      }
     } catch (err) {
-      console.warn("Rejet simulé localement.");
+      setPendingVendors(previousList);
+      setErrorMsg(`Erreur réseau lors du rejet : ${err.message}`);
     }
   };
 

@@ -5,6 +5,7 @@ import {
   TrendingUp, DollarSign, RefreshCw, Terminal, 
   Clock, ShieldCheck, AlertTriangle, Play, Pause, Palette, ArrowUpRight
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function AdminSupervisionGlobale() {
   const [loading, setLoading] = useState(true);
@@ -49,8 +50,7 @@ export default function AdminSupervisionGlobale() {
   const fetchMetrics = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${SUPERVISION_API}?action=get_sys_metrics`);
-      const data = await res.json();
+      const data = await apiFetch(`${SUPERVISION_API}?action=get_sys_metrics`);
       if (data.success) {
         setSysMetrics(data.metrics);
         setFinancialMetrics(data.finances);
@@ -59,7 +59,7 @@ export default function AdminSupervisionGlobale() {
         loadFallbackMetrics();
       }
     } catch (err) {
-      console.warn("API de supervision hors-ligne. Utilisation des données simulées.");
+      console.error("Échec du chargement des métriques de supervision :", err.message);
       loadFallbackMetrics();
     } finally {
       setLoading(false);

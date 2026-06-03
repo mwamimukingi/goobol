@@ -6,11 +6,13 @@ import {
   Search, TrendingUp, AlertTriangle, Palette, 
   Percent, Database
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function SuperAdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [themeColor, setThemeColor] = useState('blue');
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
   // Configuration API
   const ADMIN_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_api.php';
@@ -29,24 +31,23 @@ export default function SuperAdminDashboard() {
 
   const fetchAllData = async () => {
     setLoading(true);
+    setErrorMsg('');
     try {
       // 1. Récupération des statistiques
-      const resStats = await fetch(`${ADMIN_API_URL}?action=get_stats`);
-      const dataStats = await resStats.json();
+      const dataStats = await apiFetch(`${ADMIN_API_URL}?action=get_stats`);
       if (dataStats.success) setSystemStats(dataStats.stats);
 
       // 2. Récupération des utilisateurs
-      const resUsers = await fetch(`${ADMIN_API_URL}?action=get_users`);
-      const dataUsers = await resUsers.json();
+      const dataUsers = await apiFetch(`${ADMIN_API_URL}?action=get_users`);
       if (dataUsers.success) setUsersList(dataUsers.users);
 
       // 3. Récupération des boutiques
-      const resShops = await fetch(`${ADMIN_API_URL}?action=get_shops`);
-      const dataShops = await resShops.json();
+      const dataShops = await apiFetch(`${ADMIN_API_URL}?action=get_shops`);
       if (dataShops.success) setShopsList(dataShops.shops);
 
     } catch (err) {
-      console.warn("API Hors-ligne. Basculement sur les données de démonstration.");
+      console.error("Échec du chargement des données admin :", err.message);
+      setErrorMsg("Impossible de charger les données. Utilisation du mode démonstration.");
       loadMockData();
     } finally {
       setLoading(false);
@@ -70,35 +71,46 @@ export default function SuperAdminDashboard() {
 
   const toggleUserStatus = async (id, currentStatus) => {
     const newStatus = currentStatus === 'actif' ? 'suspendu' : 'actif';
+    const previousList = [...usersList];
     
     // Optimistic UI Update
     setUsersList(usersList.map(u => u.id === id ? { ...u, statut: newStatus } : u));
 
     try {
-      await fetch(`${ADMIN_API_URL}?action=toggle_user_status`, {
+      const data = await apiFetch(`${ADMIN_API_URL}?action=toggle_user_status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_user: id, statut: newStatus })
       });
+      if (!data.success) {
+        setUsersList(previousList);
+        setErrorMsg("Échec de la mise à jour du statut utilisateur.");
+      }
     } catch (e) {
-      console.warn("Mise à jour simulée localement.");
+      setUsersList(previousList);
+      setErrorMsg(`Erreur réseau : ${e.message}`);
     }
   };
 
   const certifyShop = async (id, vendeurId) => {
+    const previousList = [...shopsList];
+    
     // Optimistic UI Update
     setShopsList(shopsList.map(s => s.id === id ? { ...s, forfait: 'pro', certification: true } : s));
     
     try {
-      const res = await fetch(`${ADMIN_API_URL}?action=certify_shop`, {
+      const data = await apiFetch(`${ADMIN_API_URL}?action=certify_shop`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ vendeur_id: vendeurId })
       });
-      const data = await res.json();
-      if(data.success) alert("Boutique certifiée Pro avec succès dans la base de données !");
+      if (!data.success) {
+        setShopsList(previousList);
+        setErrorMsg("Échec de la certification de la boutique.");
+      }
     } catch (e) {
-      alert("Boutique certifiée Pro avec succès (Mode Démo Locale).");
+      setShopsList(previousList);
+      setErrorMsg(`Erreur réseau lors de la certification : ${e.message}`);
     }
   };
 

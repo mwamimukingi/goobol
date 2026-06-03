@@ -4,6 +4,7 @@ import {
   Store, ShieldCheck, Truck, ShieldAlert, Info, HelpCircle 
 } from 'lucide-react';
 import { StarRating } from '../Home.jsx';
+import { apiFetch } from '../utils/api';
 
 export default function ProductDetail({ selectedProduct, isAddedToCart, addToCart, navigateTo }) {
   const [activeTab, setActiveTab] = useState('description');
@@ -37,14 +38,14 @@ export default function ProductDetail({ selectedProduct, isAddedToCart, addToCar
   const loadChatHistory = async () => {
     try {
       const boutiqueId = selectedProduct.boutique_id || 1;
-      const res = await fetch(`${API_CHAT_URL}?action=get_messages&client_id=${idClientActuel}&boutique_id=${boutiqueId}`);
-      const data = await res.json();
+      const data = await apiFetch(`${API_CHAT_URL}?action=get_messages&client_id=${idClientActuel}&boutique_id=${boutiqueId}`);
       if (data.success) {
         setChatMessages(data.messages);
       } else {
         loadFallbackChat();
       }
     } catch (err) {
+      console.error("Échec du chargement de l'historique de chat :", err.message);
       loadFallbackChat();
     }
   };
@@ -80,7 +81,7 @@ export default function ProductDetail({ selectedProduct, isAddedToCart, addToCar
     // Appel à l'API PHP de chat
     try {
       const boutiqueId = selectedProduct.boutique_id || 1;
-      await fetch(`${API_CHAT_URL}?action=send_message`, {
+      await apiFetch(`${API_CHAT_URL}?action=send_message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -91,7 +92,7 @@ export default function ProductDetail({ selectedProduct, isAddedToCart, addToCar
         })
       });
     } catch (err) {
-      console.warn("API de chat hors-ligne. Traitement en démo locale.");
+      console.error("Échec de l'envoi du message :", err.message);
     }
 
     // Réponse automatique simulée du vendeur (Idéal pour les démonstrations de soutenance !)
