@@ -4,16 +4,16 @@ import {
   CheckCircle, ArrowLeft, Tag, UserPlus, Package, Send, X, Clock,
   Briefcase, Star, ShoppingBag
 } from 'lucide-react';
+import useAuthForm from '../../hooks/useAuthForm.js';
+import { API_AUTH } from '../../constants/api.js';
 
 export default function LoginRegistre() {
-  const [view, setView] = useState('login'); 
-  const [step, setStep] = useState(1);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [showHelp, setShowHelp] = useState(false);
-  const [error, setError] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
+  const {
+    view, setView, step, setStep, email, setEmail, password, setPassword,
+    name, setName, showHelp, setShowHelp, error, setError, successMsg, setSuccessMsg,
+    proStep, setProStep, proEmail, setProEmail, proPassword, setProPassword,
+    companyName, setCompanyName, selectedPlan, setSelectedPlan, switchView,
+  } = useAuthForm();
 
   const [csMode, setCsMode] = useState('menu'); 
   const [chatMessages, setChatMessages] = useState([{ id: 1, text: "Bonjour ! Comment puis-je vous aider aujourd'hui ?", sender: 'bot' }]);
@@ -22,22 +22,15 @@ export default function LoginRegistre() {
   const [supportMessage, setSupportMessage] = useState("");
   const chatEndRef = useRef(null);
 
-  // Nouveaux états pour le compte Professionnel
-  const [proStep, setProStep] = useState(1);
-  const [proEmail, setProEmail] = useState("");
-  const [proPassword, setProPassword] = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [selectedPlan, setSelectedPlan] = useState(""); // standard, basique, pro
-
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php';
+  const API_URL = API_AUTH;
 
   useEffect(() => {
     if (csMode === 'chat') chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, csMode]);
 
-  const switchView = (newView) => {
-    setView(newView); setStep(1); setProStep(1); setCsMode('menu');
-    setError(""); setSuccessMsg(""); setShowHelp(false); window.scrollTo(0, 0);
+  const switchViewWithCs = (newView) => {
+    switchView(newView);
+    setCsMode('menu');
   };
 
   // ================= API CALLS ================= //

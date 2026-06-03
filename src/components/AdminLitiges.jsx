@@ -5,6 +5,7 @@ import {
   RefreshCw, Palette, ShieldCheck, Scale, DollarSign, 
   MessageSquare, FileText, User, Store, ArrowRight, Gavel
 } from 'lucide-react';
+import { API_ADMIN_LITIGES } from '../constants/api.js';
 
 export default function AdminLitiges() {
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function AdminLitiges() {
   const [errorMsg, setErrorMsg] = useState("");
 
   // Configuration API
-  const LITIGES_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_litiges_api.php';
+  const LITIGES_API = API_ADMIN_LITIGES;
 
   // États des données
   const [litiges, setLitiges] = useState([]);

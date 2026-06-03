@@ -5,6 +5,7 @@ import {
   Filter, AlertTriangle, CheckCircle2, XCircle, 
   ArrowUpDown, Tag, BarChart3, RefreshCw, Palette, ShieldCheck
 } from 'lucide-react';
+import { API_ADMIN_PRODUITS } from '../constants/api.js';
 
 export default function AdminProduits() {
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function AdminProduits() {
   const [errorMsg, setErrorMsg] = useState("");
 
   // Configuration API
-  const ADMIN_PROD_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_produits_api.php';
+  const ADMIN_PROD_API = API_ADMIN_PRODUITS;
 
   // États des données
   const [globalProducts, setGlobalProducts] = useState([]);

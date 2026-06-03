@@ -3,6 +3,7 @@ import {
   ChevronRight, AlertCircle, Info, MessageSquare, Phone, Mail,
   CheckCircle, ArrowLeft, Tag, UserPlus, Package, Sparkles
 } from 'lucide-react';
+import useAuthForm from './hooks/useAuthForm.js';
 
 /**
  * Interface d'Authentification complète pour Goobol.cd
@@ -10,19 +11,13 @@ import {
  * ET la Création de compte Professionnel (Style Amazon Business)
  */
 export default function LoginRegistre() {
-  const [view, setView] = useState('login'); // 'login', 'register', 'forgotPassword', 'customerService', 'registerPro'
-  const [step, setStep] = useState(1); // Pour le login: 1: Email, 2: Mot de passe
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [showHelp, setShowHelp] = useState(false);
-  const [error, setError] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
+  const {
+    view, setView, step, setStep, email, setEmail, password, setPassword,
+    name, setName, showHelp, setShowHelp, error, setError, successMsg, setSuccessMsg,
+    proStep, setProStep, proEmail, setProEmail,
+    companyName, setCompanyName, switchView,
+  } = useAuthForm();
 
-  // Nouveaux états pour le compte Professionnel
-  const [proStep, setProStep] = useState(1);
-  const [proEmail, setProEmail] = useState("");
-  const [companyName, setCompanyName] = useState("");
   const [businessType, setBusinessType] = useState("");
 
   // Gestion du passage à l'étape mot de passe
@@ -47,16 +42,7 @@ export default function LoginRegistre() {
     setSuccessMsg("Si cet e-mail est associé à un compte, vous recevrez des instructions pour réinitialiser votre mot de passe.");
   };
 
-  // Réinitialisation lors du changement de vue
-  const switchView = (newView) => {
-    setView(newView);
-    setStep(1);
-    setProStep(1);
-    setError("");
-    setSuccessMsg("");
-    setShowHelp(false);
-    window.scrollTo(0, 0);
-  };
+
 
   return (
     <>

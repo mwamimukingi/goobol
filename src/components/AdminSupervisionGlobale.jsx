@@ -5,6 +5,7 @@ import {
   TrendingUp, DollarSign, RefreshCw, Terminal, 
   Clock, ShieldCheck, AlertTriangle, Play, Pause, Palette, ArrowUpRight
 } from 'lucide-react';
+import { API_SUPERVISION } from '../constants/api.js';
 
 export default function AdminSupervisionGlobale() {
   const [loading, setLoading] = useState(true);
@@ -31,7 +32,7 @@ export default function AdminSupervisionGlobale() {
     avgTransaction: 245
   });
 
-  const SUPERVISION_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/supervision_api.php';
+  const SUPERVISION_API = API_SUPERVISION;
 
   useEffect(() => {
     fetchMetrics();

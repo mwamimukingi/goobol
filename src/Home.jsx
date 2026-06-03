@@ -6,40 +6,24 @@ import {
   ArrowUp, Sparkles, ShieldCheck, HelpCircle, Phone, Info, ShoppingBag
 } from 'lucide-react';
 
-// Importation des vues séparées dans le dossier pages (Chemins d'importation certifiés et corrigés)
 import Login from './pages/LoginPage.jsx';
 import Cart from './pages/Cart.jsx';
 import SearchResults from './pages/Search.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
 
-// --- COMPOSANTS RÉUTILISABLES ---
+import StarRating from './components/shared/StarRating.jsx';
+import GoobolFooter from './components/shared/GoobolFooter.jsx';
+import { formatPrice } from './utils/formatPrice.js';
+import { navItems } from './constants/navigation.js';
+import { API_HOME } from './constants/api.js';
+import useCart from './hooks/useCart.js';
 
-// 1. Système de notation par étoiles style Amazon
-export const StarRating = ({ rating, reviews }) => {
-  return (
-    <div className="flex items-center space-x-1 mt-1">
-      <div className="flex">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star 
-            key={star} 
-            size={14} 
-            className={`${star <= Math.round(rating) ? 'text-[#ffa41c] fill-[#ffa41c]' : 'text-gray-300'} `}
-          />
-        ))}
-      </div>
-      <span className="text-[#007185] text-xs hover:text-[#c45500] hover:underline cursor-pointer">
-        {reviews ? reviews.toLocaleString() : 0}
-      </span>
-    </div>
-  );
-};
+// Re-export for backward compatibility (Search.jsx and ProductDetail.jsx import from here)
+export { default as StarRating } from './components/shared/StarRating.jsx';
 
 // 2. Carte de produit haut de gamme style Amazon (Mise en page demandée par l'image 3)
 const ProductCard = ({ product, navigateTo, addToCart }) => {
-  // Formatage du prix : Dollars en grand, centimes en haut à droite
-  const priceParts = Number(product.price).toFixed(2).split('.');
-  const dollars = priceParts[0];
-  const cents = priceParts[1];
+  const { dollars, cents } = formatPrice(product.price);
 
   return (
     <div 
@@ -156,14 +140,6 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Toutes');
   const navigate = useNavigate();
-
-
-  const navItems = [
-  { name: "Ventes Flash", path: "/" },
-  { name: "Service Client", path: "/services" },
-  { name: "Cartes cadeaux", path: "/services" },
-  { name: "Vendre", path: "/dashboard" }
-];
   // --- ÉTATS DES DONNÉES DYNAMIQUES VIA API ---
   const [categoriesMenu, setCategoriesMenu] = useState([]); // Menu accordéon
   const [products, setProducts] = useState([]);
@@ -181,16 +157,19 @@ export default function Home() {
   const [currentLang, setCurrentLang] = useState('FR');
   const [heroIndex, setHeroIndex] = useState(0);
 
-  // --- ÉTATS DU PANIER ---
-  const [cartItems, setCartItems] = useState([]);
-  const [isAddedToCart, setIsAddedToCart] = useState(false);
+  // --- ÉTATS DU PANIER (via hook partagé) ---
+  const {
+    cartItems, setCartItems, isAddedToCart, setIsAddedToCart,
+    addToCart, updateCartQty, removeFromCart,
+    cartTotalItems, cartTotalPrice
+  } = useCart();
 
   // --- RÉFÉRENCES POUR LES DÉFILEMENTS HORIZONTAUX ---
   const row1Ref = useRef(null);
   const row2Ref = useRef(null);
 
   // --- POINT D'ACCÈS API UNIQUE ---
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/home_api.php';
+  const API_URL = API_HOME;
 
   // --- RÉCUPÉRATION DES DONNÉES DEPUIS L'API LOCAL ---
   useEffect(() => {
@@ -306,10 +285,7 @@ export default function Home() {
     ]);
   };
 
-  // --- LOGIQUE PANIER ET CARROUSEL ---
-  const cartTotalItems = cartItems.reduce((acc, item) => acc + item.qty, 0);
-  const cartTotalPrice = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
-
+  // --- CARROUSEL ---
   useEffect(() => {
     let interval;
     if (currentView === 'home' && heroImages.length > 0) {
@@ -348,29 +324,6 @@ export default function Home() {
     setSelectedProduct(product);
     setIsAddedToCart(false);
     window.scrollTo(0, 0);
-  };
-
-  const addToCart = (product) => {
-    setCartItems(prev => {
-      const existing = prev.find(item => item.id === product.id);
-      if (existing) return prev.map(item => item.id === product.id ? { ...item, qty: item.qty + 1 } : item);
-      return [...prev, { ...product, qty: 1 }];
-    });
-    setIsAddedToCart(true);
-    setTimeout(() => setIsAddedToCart(false), 3000);
-  };
-
-  const updateCartQty = (id, newQty) => {
-    if (newQty < 1) return;
-    setCartItems(prev => prev.map(item => item.id === id ? { ...item, qty: newQty } : item));
-  };
-
-  const removeFromCart = (id) => {
-    setCartItems(prev => prev.filter(item => item.id !== id));
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // --- FONCTION DE DEFILEMENT HORIZONTAL ---
@@ -613,74 +566,7 @@ export default function Home() {
 
       {/* FOOTER */}
       {currentView !== 'login' && (
-        <footer>
-          <div 
-            className="bg-[#37475a] hover:bg-[#485769] text-white text-center py-4 cursor-pointer text-sm font-medium transition-colors"
-            onClick={scrollToTop}
-          >
-            Retour en haut de page
-          </div>
-
-          <div className="bg-[#232f3e] text-white py-10 px-4 md:px-10 border-b border-gray-700">
-            <div className="max-w-[1000px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-              <div>
-                <h3 className="font-bold text-base mb-3">Apprenez à nous connaître</h3>
-                <ul className="space-y-2 text-sm text-[#DDD] ">
-                  <li className="hover:underline cursor-pointer">Carrières</li>
-                  <li className="hover:underline cursor-pointer">Blog</li>
-                  <li className="hover:underline cursor-pointer">À propos de Goobol</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-3">Gagnez de l'argent avec nous</h3>
-                <ul className="space-y-2 text-sm text-[#DDD]">
-                  <li className="hover:underline cursor-pointer">Vendez sur Goobol</li>
-                  <li className="hover:underline cursor-pointer">Devenez affilié</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-3">Moyens de paiement</h3>
-                <ul className="space-y-2 text-sm text-[#DDD]">
-                  <li className="hover:underline cursor-pointer">Cartes bancaires</li>
-                  <li className="hover:underline cursor-pointer">Paiement Mobile (M-Pesa, Airtel)</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-base mb-3">Besoin d'aide ?</h3>
-                <ul className="space-y-2 text-sm text-[#DDD]">
-                  <li className="hover:underline cursor-pointer">Voir ou suivre vos commandes</li>
-                  <li className="hover:underline cursor-pointer">Tarifs et options de livraison</li>
-                  <li className="hover:underline cursor-pointer">Service Client</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#131921] py-8 flex flex-col items-center">
-            <div className="flex flex-col md:flex-row items-center gap-4 mb-8">
-              <div className="text-2xl font-bold tracking-tighter text-white flex items-baseline mr-8 cursor-pointer" onClick={() => navigateTo('home')}>
-                Goobol<span className="text-[#ff9900] -ml-1 text-3xl leading-none">.</span>
-              </div>
-              <div className="flex gap-2 text-sm text-[#DDD]">
-                <button className="border border-gray-500 rounded px-3 py-2 flex items-center gap-2 hover:bg-white/10 transition-colors">
-                  <Globe size={16} /> {currentLang === 'FR' ? 'Français' : 'English'}
-                </button>
-                <button className="border border-gray-500 rounded px-3 py-2 flex items-center gap-2 hover:bg-white/10 transition-colors font-bold">
-                  $ USD
-                </button>
-              </div>
-            </div>
-            
-            <div className="text-xs text-[#DDD] text-center space-x-4">
-              <a href="#" className="hover:underline">Conditions générales de vente</a>
-              <a href="#" className="hover:underline">Vos informations personnelles</a>
-              <a href="#" className="hover:underline">Cookies</a>
-            </div>
-            <div className="text-xs text-[#DDD] mt-2 text-center">
-              © 1996-2026, Goobol.com, Inc. ou ses filiales. Clone créé pour démonstration.
-            </div>
-          </div>
-        </footer>
+        <GoobolFooter onNavigateHome={() => navigateTo('home')} currentLang={currentLang} />
       )}
 
       {/* MENU LATÉRAL FLUIDE AVEC SOUS-MENUS ACCORDÉON */}

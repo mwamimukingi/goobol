@@ -6,6 +6,7 @@ import {
   Trash2, Eye, ShoppingBag, Truck, MapPin, 
   Upload, Save, AlertCircle, X, ArrowUpRight, Palette
 } from 'lucide-react';
+import { API_AUTH } from '../constants/api.js';
 
 export default function DashboardVendeur() {
   // Navigation principale de la console
@@ -70,7 +71,7 @@ export default function DashboardVendeur() {
     setLoading(true);
     try {
       // Étape A : On cherche la boutique associée à l'ID utilisateur
-      const responseBoutique = await fetch(`http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php?action=get_boutique&user_id=${user.id_user || user.id}`);
+      const responseBoutique = await fetch(`${API_AUTH}?action=get_boutique&user_id=${user.id_user || user.id}`);
       const dataBoutique = await responseBoutique.json();
       
       let boutiqueId = null;

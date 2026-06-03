@@ -4,8 +4,7 @@ import {
   ArrowUpDown, CheckCircle2, Truck, RefreshCw, ShoppingCart 
 } from 'lucide-react';
 
-// Importation certifiée de StarRating depuis src/Home.jsx (H majuscule à la racine de src)
-import { StarRating } from '../Home.jsx';
+import StarRating from '../components/shared/StarRating.jsx';
 
 export default function SearchResults({ filteredProducts, selectedCategory, searchQuery, navigateTo, addToCart }) {
   // --- ÉTATS LOCAUX POUR LES FILTRES INTERACTIFS DE RECHERCHE ---

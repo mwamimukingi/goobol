@@ -5,13 +5,14 @@ import {
   Search, AlertTriangle, FileText, DollarSign, 
   UserCheck, ShieldCheck, Mail, Phone, MapPin, Palette
 } from 'lucide-react';
+import { API_ADMIN_VENDEURS } from '../constants/api.js';
 
 export default function AdminValidationVendeurs() {
   const [loading, setLoading] = useState(true);
   const [themeColor, setThemeColor] = useState('blue'); // Thème dynamique issu des paramètres
   const [successMsg, setSuccessMsg] = useState("");
 
-  const ADMIN_VENDEURS_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_vendeurs_api.php';
+  const ADMIN_VENDEURS_API = API_ADMIN_VENDEURS;
 
   // États des données
   const [pendingVendors, setPendingVendors] = useState([]);

@@ -6,6 +6,7 @@ import {
   ArrowUpRight, ArrowDownRight, Calendar, Palette, ChevronRight,
   ShieldCheck, HelpCircle
 } from 'lucide-react';
+import { API_OWNER } from '../constants/api.js';
 
 export default function OwnerDashboard() {
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function OwnerDashboard() {
   const [timeRange, setTimeRange] = useState('year'); // month, quarter, year
   const [successMsg, setSuccessMsg] = useState("");
 
-  const OWNER_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/owner_api.php';
+  const OWNER_API_URL = API_OWNER;
 
   // --- STATISTIQUES MACRO-ÉCONOMIQUES (PROPRIÉTAIRE) ---
   const [financials, setFinancials] = useState({
