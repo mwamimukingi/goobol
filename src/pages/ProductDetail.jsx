@@ -3,7 +3,9 @@ import {
   ArrowLeft, CheckCircle, Star, MessageSquare, Send, X, 
   Store, ShieldCheck, Truck, ShieldAlert, Info, HelpCircle 
 } from 'lucide-react';
-import { StarRating } from '../Home.jsx';
+import StarRating from '../components/shared/StarRating.jsx';
+import { formatPrice } from '../utils/formatPrice.js';
+import { API_CHAT } from '../constants/api.js';
 
 export default function ProductDetail({ selectedProduct, isAddedToCart, addToCart, navigateTo }) {
   const [activeTab, setActiveTab] = useState('description');
@@ -13,14 +15,10 @@ export default function ProductDetail({ selectedProduct, isAddedToCart, addToCar
   const [isTyping, setIsTyping] = useState(false);
   const chatEndRef = useRef(null);
 
-  // Configuration de l'API de chat unifiée
-  const API_CHAT_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/chat_client_api.php';
+  const API_CHAT_URL = API_CHAT;
   const idClientActuel = 1; // ID de session simulé
 
-  // Formater le prix pour afficher les centimes en petit
-  const priceParts = Number(selectedProduct.price || selectedProduct.prix || 0).toFixed(2).split('.');
-  const dollars = priceParts[0];
-  const cents = priceParts[1];
+  const { dollars, cents } = formatPrice(selectedProduct.price || selectedProduct.prix);
 
   // --- SYNCHRONISATION DU CHAT DYNAMIQUE ---
   useEffect(() => {

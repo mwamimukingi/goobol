@@ -5,8 +5,9 @@ import {
   CheckCircle2, TrendingUp, Layers, Plus, Edit3, 
   Trash2, Eye, ShoppingBag, Truck, MapPin, 
   Upload, Save, AlertCircle, X, ArrowUpRight, 
-  Sparkles, Megaphone, FileText, MessageSquare, Download, Share2
+  Sparkles, Megaphone, FileText, MessageSquare, Download, Share2,
 } from 'lucide-react';
+import { API_VENDEUR_PRO } from '../constants/api.js';
 
 export default function DashboardVendeurPro() {
   const [activeSubTab, setActiveSubTab] = useState('marketing');
@@ -14,7 +15,7 @@ export default function DashboardVendeurPro() {
   const [successMsg, setSuccessMsg] = useState("");
   const [themeColor, setThemeColor] = useState('emerald'); // Couleur par défaut des comptes PRO : Émeraude
 
-  const PRO_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/vendeur_pro_api.php';
+  const PRO_API_URL = API_VENDEUR_PRO;
 
   // Session Pro
   const [vendorShop, setVendorShop] = useState({

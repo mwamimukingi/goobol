@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom'; // Importation du hook de navigation de react-router-dom
+import { useNavigate } from 'react-router-dom';
 import { 
   HelpCircle, Search, Package, ShieldCheck, RefreshCw, 
   User, MessageSquare, Send, ChevronDown, ChevronUp, 
   Phone, Mail, MapPin, CheckCircle2, AlertCircle, ArrowLeft, Menu
 } from 'lucide-react';
+import { API_VENDEUR } from '../constants/api.js';
+import { navItemsExtended } from '../constants/navigation.js';
 
 export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi Elisée" } }) {
   const navigate = useNavigate(); // Déclaration de la fonction de navigation de react-router-dom
@@ -22,7 +24,7 @@ export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi El
     message: ""
   });
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/vendeur_pro_apii.php'; // Utilise l'API de support existante
+  const API_URL = API_VENDEUR;
 
   // --- COMPOSANT DE FAQ ---
   const faqData = [
@@ -100,16 +102,7 @@ export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi El
     setTimeout(() => setSuccessMsg(""), 4000);
   };
 
-  // Liste des liens de sous-navigation d'en-tête Goobol
-  const navItems = [
-    { name: "Ventes Flash", path: "/" },
-    { name: "Service Client", path: "/services" },
-    { name: "Cartes cadeaux", path: "/services" },
-    { name: "Vendre", path: "/dashboard" },
-    { name: "Goobol Basics", path: "/produit" },
-    { name: "Cuisine et Maison", path: "/" },
-    { name: "Informatique", path: "/" }
-  ];
+  const navItems = navItemsExtended;
 
   return (
     <div className="bg-[#eaeded] min-h-screen font-sans antialiased text-black">

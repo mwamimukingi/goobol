@@ -3,6 +3,9 @@ import {
   Menu, Search, ShoppingCart, MapPin, ChevronDown, User, 
   X, Star, ArrowLeft, Globe, ChevronRight, ChevronLeft, Trash2, CheckCircle
 } from 'lucide-react';
+import StarRating from './components/shared/StarRating.jsx';
+import useCart from './hooks/useCart.js';
+import { formatPrice } from './utils/formatPrice.js';
 
 // --- MOCK DATA ---
 const categories = [
@@ -30,27 +33,6 @@ const heroImages = [
   "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2000&auto=format&fit=crop"  // Store interior
 ];
 
-// --- REUSABLE COMPONENTS ---
-
-const StarRating = ({ rating, reviews }) => {
-  return (
-    <div className="flex items-center space-x-1 mt-1">
-      <div className="flex">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star 
-            key={star} 
-            size={16} 
-            className={`${star <= Math.round(rating) ? 'text-[#ffa41c] fill-[#ffa41c]' : 'text-gray-300'} `}
-          />
-        ))}
-      </div>
-      <span className="text-[#007185] text-sm hover:text-[#c45500] hover:underline cursor-pointer">
-        {reviews.toLocaleString()}
-      </span>
-    </div>
-  );
-};
-
 export default function homee() {
   // Global State
   const [currentView, setCurrentView] = useState('home'); // 'home', 'product', 'search', 'cart', 'login'
@@ -65,14 +47,14 @@ export default function homee() {
   const [currentLang, setCurrentLang] = useState('FR');
   const [heroIndex, setHeroIndex] = useState(0);
 
-  // Cart & User State
-  const [cartItems, setCartItems] = useState([]);
-  const [isAddedToCart, setIsAddedToCart] = useState(false); // Success feedback
+  // Cart (via shared hook)
+  const {
+    cartItems, setCartItems, isAddedToCart, setIsAddedToCart,
+    addToCart, updateCartQty, removeFromCart,
+    cartTotalItems, cartTotalPrice
+  } = useCart();
 
   // --- LOGIC ---
-
-  const cartTotalItems = cartItems.reduce((acc, item) => acc + item.qty, 0);
-  const cartTotalPrice = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
 
   // Hero Carousel Auto-play
   useEffect(() => {
@@ -122,27 +104,7 @@ export default function homee() {
     window.scrollTo(0, 0);
   };
 
-  // Cart Actions
-  const addToCart = (product) => {
-    setCartItems(prev => {
-      const existing = prev.find(item => item.id === product.id);
-      if(existing) {
-        return prev.map(item => item.id === product.id ? {...item, qty: item.qty + 1} : item);
-      }
-      return [...prev, {...product, qty: 1}];
-    });
-    setIsAddedToCart(true);
-    setTimeout(() => setIsAddedToCart(false), 3000);
-  };
 
-  const updateCartQty = (id, newQty) => {
-    if (newQty < 1) return;
-    setCartItems(prev => prev.map(item => item.id === id ? {...item, qty: newQty} : item));
-  };
-
-  const removeFromCart = (id) => {
-    setCartItems(prev => prev.filter(item => item.id !== id));
-  };
 
   // --- VIEWS ---
 

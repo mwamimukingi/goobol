@@ -1,12 +1,10 @@
 import React from 'react';
 import { Trash2, CheckCircle2, ShoppingBag, ArrowLeft, ShieldCheck, Truck } from 'lucide-react';
+import { formatPrice } from '../utils/formatPrice.js';
 
 export default function Cart({ cartItems, cartTotalItems, cartTotalPrice, updateCartQty, removeFromCart, navigateTo }) {
   
-  // Formatage du prix global pour dissocier les décimales
-  const priceParts = Number(cartTotalPrice || 0).toFixed(2).split('.');
-  const totalDollars = priceParts[0];
-  const totalCents = priceParts[1];
+  const { dollars: totalDollars, cents: totalCents } = formatPrice(cartTotalPrice);
 
   return (
     <div className="bg-[#eaeded] min-h-screen py-6 px-4 md:px-8 font-sans antialiased text-black">
@@ -42,9 +40,7 @@ export default function Cart({ cartItems, cartTotalItems, cartTotalPrice, update
             // Liste des produits dans le panier
             <div className="divide-y divide-gray-200">
               {cartItems.map(item => {
-                const itemPriceParts = Number(item.price * item.qty).toFixed(2).split('.');
-                const itemDollars = itemPriceParts[0];
-                const itemCents = itemPriceParts[1];
+                const { dollars: itemDollars, cents: itemCents } = formatPrice(item.price * item.qty);
 
                 return (
                   <div key={item.id} className="py-5 flex flex-col sm:flex-row gap-5 first:pt-0 last:pb-0 animate-in fade-in duration-200">

@@ -6,6 +6,7 @@ import {
   Search, TrendingUp, AlertTriangle, Palette, 
   Percent, Database
 } from 'lucide-react';
+import { API_ADMIN } from '../constants/api.js';
 
 export default function SuperAdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -13,7 +14,7 @@ export default function SuperAdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   // Configuration API
-  const ADMIN_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_api.php';
+  const ADMIN_API_URL = API_ADMIN;
 
   // États des données connectées
   const [systemStats, setSystemStats] = useState({

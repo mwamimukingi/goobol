@@ -3,34 +3,27 @@ import {
   ChevronRight, AlertCircle, Info, Mail, CheckCircle, ArrowLeft, 
   Tag, Package, X, Star, ShoppingBag, Briefcase, CreditCard 
 } from 'lucide-react';
+import useAuthForm from '../hooks/useAuthForm.js';
+import { API_AUTH } from '../constants/api.js';
 
 export default function Login() {
-  const [view, setView] = useState('login'); 
-  const [step, setStep] = useState(1);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [showHelp, setShowHelp] = useState(false);
-  const [error, setError] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
+  const {
+    view, setView, step, setStep, email, setEmail, password, setPassword,
+    name, setName, showHelp, setShowHelp, error, setError, successMsg, setSuccessMsg,
+    proStep, setProStep, proEmail, setProEmail, proPassword, setProPassword,
+    companyName, setCompanyName, selectedPlan, setSelectedPlan, switchView,
+  } = useAuthForm();
 
   const [csMode, setCsMode] = useState('menu'); 
   const [supportEmail, setSupportEmail] = useState("");
   const [supportMessage, setSupportMessage] = useState("");
-
-  // États pour la souscription Vendeur / Pro
-  const [proStep, setProStep] = useState(1);
-  const [proEmail, setProEmail] = useState("");
-  const [proPassword, setProPassword] = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [selectedPlan, setSelectedPlan] = useState(""); // standard, basique, pro
   const [userIdToPay, setUserIdToPay] = useState(null);
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php';
+  const API_URL = API_AUTH;
 
-  const switchView = (newView) => {
-    setView(newView); setStep(1); setProStep(1); setCsMode('menu');
-    setError(""); setSuccessMsg(""); setShowHelp(false); window.scrollTo(0, 0);
+  const switchViewWithCs = (newView) => {
+    switchView(newView);
+    setCsMode('menu');
   };
 
   // Traitement Post-Connexion / Redirection Routée adaptative
