@@ -5,6 +5,7 @@ import {
   Filter, AlertTriangle, CheckCircle2, XCircle, 
   ArrowUpDown, Tag, BarChart3, RefreshCw, Palette, ShieldCheck
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function AdminProduits() {
   const [loading, setLoading] = useState(true);
@@ -74,8 +75,7 @@ export default function AdminProduits() {
     setErrorMsg("");
     try {
       // Récupérer le catalogue global d'audit
-      const resCatalog = await fetch(`${ADMIN_PROD_API}?action=get_global_catalog`);
-      const dataCatalog = await resCatalog.json();
+      const dataCatalog = await apiFetch(`${ADMIN_PROD_API}?action=get_global_catalog`);
       
       if (dataCatalog.success) {
         setGlobalProducts(dataCatalog.products);
@@ -88,7 +88,8 @@ export default function AdminProduits() {
         loadFallbackProducts();
       }
     } catch (err) {
-      console.warn("API de modération hors-ligne. Chargement des données simulées.");
+      console.error("Échec du chargement du catalogue admin :", err.message);
+      setErrorMsg("Impossible de charger le catalogue. Mode démonstration actif.");
       loadFallbackProducts();
     } finally {
       setLoading(false);
@@ -111,40 +112,44 @@ export default function AdminProduits() {
 
   const handleToggleProductStatus = async (id, currentStatus) => {
     const targetStatus = currentStatus === 'approuve' ? 'suspendu' : 'approuve';
+    const previousProducts = [...globalProducts];
     
     // Mise à jour de l'UI Optimiste pour une réactivité instantanée
     setGlobalProducts(globalProducts.map(p => p.id === id ? { ...p, statut_admin: targetStatus } : p));
     showSuccessToast(`Le statut du produit a été modifié vers : ${targetStatus === 'approuve' ? 'Approuvé' : 'Masqué'}`);
 
     try {
-      const response = await fetch(`${ADMIN_PROD_API}?action=toggle_product_status`, {
+      const resData = await apiFetch(`${ADMIN_PROD_API}?action=toggle_product_status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_produit: id, statut: targetStatus })
       });
-      const resData = await response.json();
       if (!resData.success) {
-        console.warn("Échec d'envoi réseau. Changement maintenu localement.");
+        setGlobalProducts(previousProducts);
+        setErrorMsg("Échec de la mise à jour du statut produit.");
       }
     } catch (err) {
-      console.warn("API de modération injoignable, action simulée en local.");
+      setGlobalProducts(previousProducts);
+      setErrorMsg(`Erreur réseau : ${err.message}`);
     }
   };
 
   const handleDeleteProduct = async (id) => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer définitivement cet article de l'infrastructure globale de Goobol ?")) return;
 
+    const previousProducts = [...globalProducts];
     setGlobalProducts(globalProducts.filter(p => p.id !== id));
     showSuccessToast("Produit supprimé de la base de données unifiée.");
 
     try {
-      const response = await fetch(`${ADMIN_PROD_API}?action=delete_product_admin&id=${id}`);
-      const resData = await response.json();
+      const resData = await apiFetch(`${ADMIN_PROD_API}?action=delete_product_admin&id=${id}`);
       if (!resData.success) {
-        fetchAdminData(); // Recharger en cas d'échec
+        setGlobalProducts(previousProducts);
+        setErrorMsg("Échec de la suppression du produit.");
       }
     } catch (err) {
-      console.warn("Produit retiré localement (Mode Démo).");
+      setGlobalProducts(previousProducts);
+      setErrorMsg(`Erreur réseau lors de la suppression : ${err.message}`);
     }
   };
 

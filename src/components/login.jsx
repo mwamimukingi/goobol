@@ -3,6 +3,7 @@ import {
   ChevronRight, AlertCircle, Info, Mail, CheckCircle, ArrowLeft, 
   Tag, Package, X, Star, ShoppingBag, Briefcase, CreditCard 
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function Login() {
   const [view, setView] = useState('login'); 
@@ -50,12 +51,11 @@ export default function Login() {
     if (!password) return setError("Veuillez saisir votre mot de passe");
     
     try {
-        const res = await fetch(`${ACTION_URL()}?action=login`, {
+        const data = await apiFetch(`${ACTION_URL()}?action=login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password })
         });
-        const data = await res.json();
         
         if (data.requires_payment) {
           setError(data.message);
@@ -70,32 +70,31 @@ export default function Login() {
             localStorage.setItem('user_session', JSON.stringify(data.user));
             handleRedirectByRole(data.role);
         } else {
-            setError(data.message);
+            setError(data.message || "Identifiants invalides.");
         }
-    } catch (err) { setError("Erreur réseau ou serveur inaccessible."); }
+    } catch (err) { setError(`Erreur réseau : ${err.message}`); }
   };
 
   const handleRegisterClient = async (e) => {
     e.preventDefault();
     setError(""); setSuccessMsg("");
     try {
-        const res = await fetch(`${API_URL}?action=register_client`, {
+        const data = await apiFetch(`${API_URL}?action=register_client`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, email, password })
         });
-        const data = await res.json();
         if(data.success) {
             setSuccessMsg(data.message);
             setTimeout(() => switchView('login'), 2000);
-        } else setError(data.message);
-    } catch (err) { setError("Erreur serveur."); }
+        } else setError(data.message || "L'inscription a échoué.");
+    } catch (err) { setError(`Erreur serveur : ${err.message}`); }
   };
 
   const handleRegisterPro = async () => {
     setError("");
     try {
-        const res = await fetch(`${API_URL}?action=register_pro`, {
+        const data = await apiFetch(`${API_URL}?action=register_pro`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
@@ -105,27 +104,25 @@ export default function Login() {
                 plan: selectedPlan 
             })
         });
-        const data = await res.json();
         if(data.success) {
             setUserIdToPay(data.user_id);
             setProStep(4); // Redirection vers le guichet de paiement direct
-        } else setError(data.message);
-    } catch (err) { setError("Erreur serveur."); }
+        } else setError(data.message || "L'inscription pro a échoué.");
+    } catch (err) { setError(`Erreur serveur : ${err.message}`); }
   };
 
   const executePaymentSimulation = async () => {
     setError("");
     try {
-        const res = await fetch(`${API_URL}?action=simuler_paiement`, {
+        const data = await apiFetch(`${API_URL}?action=simuler_paiement`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ user_id: userIdToPay })
         });
-        const data = await res.json();
         if(data.success) {
             setProStep(5); // Étape Succès Finalisé
-        } else setError(data.message);
-    } catch (err) { setError("Le traitement du paiement a échoué."); }
+        } else setError(data.message || "Le paiement a échoué.");
+    } catch (err) { setError(`Le traitement du paiement a échoué : ${err.message}`); }
   };
 
   const ACTION_URL = () => API_URL;

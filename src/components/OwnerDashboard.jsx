@@ -6,6 +6,7 @@ import {
   ArrowUpRight, ArrowDownRight, Calendar, Palette, ChevronRight,
   ShieldCheck, HelpCircle
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function OwnerDashboard() {
   const [loading, setLoading] = useState(true);
@@ -38,8 +39,7 @@ export default function OwnerDashboard() {
   const fetchOwnerMetrics = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${OWNER_API_URL}?action=get_owner_metrics&range=${timeRange}`);
-      const data = await res.json();
+      const data = await apiFetch(`${OWNER_API_URL}?action=get_owner_metrics&range=${timeRange}`);
       if (data.success) {
         setFinancials(data.financials);
         setTopShops(data.topShops);
@@ -48,7 +48,7 @@ export default function OwnerDashboard() {
         loadFallbackMetrics();
       }
     } catch (err) {
-      console.warn("API Propriétaire hors-ligne. Utilisation des données simulées.");
+      console.error("Échec du chargement des métriques propriétaire :", err.message);
       loadFallbackMetrics();
     } finally {
       setLoading(false);

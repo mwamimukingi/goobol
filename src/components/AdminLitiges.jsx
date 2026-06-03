@@ -5,6 +5,7 @@ import {
   RefreshCw, Palette, ShieldCheck, Scale, DollarSign, 
   MessageSquare, FileText, User, Store, ArrowRight, Gavel
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function AdminLitiges() {
   const [loading, setLoading] = useState(true);
@@ -29,15 +30,15 @@ export default function AdminLitiges() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const res = await fetch(`${LITIGES_API}?action=get_litiges`);
-      const data = await res.json();
+      const data = await apiFetch(`${LITIGES_API}?action=get_litiges`);
       if (data.success) {
         setLitiges(data.litiges);
       } else {
         loadFallbackLitiges();
       }
     } catch (err) {
-      console.warn("API des litiges hors-ligne. Chargement des données d'arbitrage simulées.");
+      console.error("Échec du chargement des litiges :", err.message);
+      setErrorMsg("Impossible de charger les litiges. Mode démonstration actif.");
       loadFallbackLitiges();
     } finally {
       setLoading(false);
@@ -90,6 +91,8 @@ export default function AdminLitiges() {
   const handleResolveArbitrage = async (idLitige, actionArbitre) => {
     // actionArbitre : 'rembourser' ou 'payer_vendeur'
     const newStatut = actionArbitre === 'rembourser' ? 'resolu_rembourse' : 'resolu_paye';
+    const previousLitiges = [...litiges];
+    const previousSelected = selectedLitige ? { ...selectedLitige } : null;
     
     // UI Optimiste
     setLitiges(litiges.map(l => l.id_litige === idLitige ? { ...l, statut_arbitrage: newStatut } : l));
@@ -103,17 +106,20 @@ export default function AdminLitiges() {
     showSuccessToast(resolutionMsg);
 
     try {
-      const response = await fetch(`${LITIGES_API}?action=resolve_litige`, {
+      const data = await apiFetch(`${LITIGES_API}?action=resolve_litige`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id_litige: idLitige, decision: actionArbitre })
       });
-      const data = await response.json();
       if (!data.success) {
-        fetchLitiges(); // Recharger en cas d'erreur de synchronisation
+        setLitiges(previousLitiges);
+        setSelectedLitige(previousSelected);
+        setErrorMsg("Échec de la résolution du litige.");
       }
     } catch (err) {
-      console.warn("Décision enregistrée localement (Mode Démo).");
+      setLitiges(previousLitiges);
+      setSelectedLitige(previousSelected);
+      setErrorMsg(`Erreur réseau lors de la résolution : ${err.message}`);
     }
   };
 

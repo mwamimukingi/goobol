@@ -5,6 +5,7 @@ import {
   X, Star, ArrowLeft, Globe, ChevronRight, ChevronLeft, Trash2, CheckCircle,
   ArrowUp, Sparkles, ShieldCheck, HelpCircle, Phone, Info, ShoppingBag
 } from 'lucide-react';
+import { apiFetch } from './utils/api';
 
 // Importation des vues séparées dans le dossier pages (Chemins d'importation certifiés et corrigés)
 import Login from './pages/LoginPage.jsx';
@@ -198,13 +199,11 @@ export default function Home() {
       setLoading(true);
       try {
         // A. Récupération du menu dynamique avec sous-menus
-        const resMenu = await fetch(`${API_URL}?action=get_categories_menu`);
-        const dataMenu = await resMenu.json();
+        const dataMenu = await apiFetch(`${API_URL}?action=get_categories_menu`);
         if (dataMenu.success) setCategoriesMenu(dataMenu.menu);
 
         // B. Récupération du catalogue produits complet
-        const resProds = await fetch(`${API_URL}?action=get_all_products`);
-        const dataProds = await resProds.json();
+        const dataProds = await apiFetch(`${API_URL}?action=get_all_products`);
         if (dataProds.success) {
           const mapped = dataProds.products.map(p => ({
             id: p.id, 
@@ -220,13 +219,11 @@ export default function Home() {
         }
 
         // C. Récupération du carrousel principal
-        const resHero = await fetch(`${API_URL}?action=get_hero_images`);
-        const dataHero = await resHero.json();
+        const dataHero = await apiFetch(`${API_URL}?action=get_hero_images`);
         if (dataHero.success) setHeroImages(dataHero.hero_images.map(img => img.image_url));
 
         // D. Récupération des bannières publicitaires triées
-        const resAds = await fetch(`${API_URL}?action=get_ad_cards`);
-        const dataAds = await resAds.json();
+        const dataAds = await apiFetch(`${API_URL}?action=get_ad_cards`);
         
         // Correction : Si l'API renvoie un succès mais des tableaux de pubs vides, on force le chargement du Fallback
         if (dataAds.success && (dataAds.debut?.length > 0 || dataAds.milieu?.length > 0 || dataAds.fin?.length > 0)) {
@@ -237,7 +234,7 @@ export default function Home() {
           loadFallbackAds();
         }
       } catch (err) {
-        console.warn("API Goobol injoignable ou déconnectée. Chargement des données de secours.");
+        console.error("Échec du chargement de la page d'accueil :", err.message);
         loadFallbackData();
       } finally {
         setLoading(false);

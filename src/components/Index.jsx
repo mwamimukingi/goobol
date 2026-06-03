@@ -7,6 +7,7 @@ import {
   Lock, AlertCircle, HelpCircle, ArrowLeft, Trash2, 
   ShoppingBag, Save, Palette, LogIn
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function App() {
   // --- SYSTEME DE ROUTAGE INTERNE ---
@@ -73,8 +74,7 @@ export default function App() {
   const loadCatalog = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}?action=get_all_products`);
-      const data = await res.json();
+      const data = await apiFetch(`${API_URL}?action=get_all_products`);
       if (Array.isArray(data)) {
         setProducts(data);
         setSearchResults(data);
@@ -82,7 +82,7 @@ export default function App() {
         loadMockProducts();
       }
     } catch (err) {
-      console.warn("API hors-ligne. Chargement des données de démonstration.");
+      console.error("Échec du chargement du catalogue :", err.message);
       loadMockProducts();
     } finally {
       setLoading(false);
@@ -92,14 +92,14 @@ export default function App() {
   const loadClientOrders = async () => {
     if (!currentUser) return;
     try {
-      const res = await fetch(`${API_URL}?action=get_client_orders&client_id=${currentUser.id}`);
-      const data = await res.json();
+      const data = await apiFetch(`${API_URL}?action=get_client_orders&client_id=${currentUser.id}`);
       if (Array.isArray(data)) {
         setOrders(data);
       } else {
         loadMockOrders();
       }
     } catch (err) {
+      console.error("Échec du chargement des commandes :", err.message);
       loadMockOrders();
     }
   };
@@ -168,8 +168,7 @@ export default function App() {
     setLoading(true);
     setSelectedProductId(id);
     try {
-      const res = await fetch(`${API_URL}?action=get_product_detail&id=${id}`);
-      const data = await res.json();
+      const data = await apiFetch(`${API_URL}?action=get_product_detail&id=${id}`);
       if (data.success) {
         setSelectedProduct(data.product);
         setCurrentView('detail');
@@ -177,6 +176,7 @@ export default function App() {
         fallbackDetail(id);
       }
     } catch (err) {
+      console.error("Échec du chargement du détail produit :", err.message);
       fallbackDetail(id);
     } finally {
       setLoading(false);
@@ -254,21 +254,23 @@ export default function App() {
     };
 
     try {
-      const res = await fetch(`${API_URL}?action=checkout`, {
+      const data = await apiFetch(`${API_URL}?action=checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
       if (data.success) {
         setLastPlacedOrder({ id: data.commande_id, total: grandTotal, adresse: payload.adresse_livraison });
         setCart([]);
         setCheckoutStep(3);
         loadClientOrders();
       } else {
+        showToast(data.message || "Échec du paiement. Réessayez.");
         offlineOrderSim();
       }
     } catch (err) {
+      console.error("Échec du checkout :", err.message);
+      showToast(`Erreur de connexion : ${err.message}`);
       offlineOrderSim();
     } finally {
       setIsProcessingOrder(false);
@@ -300,7 +302,7 @@ export default function App() {
   const handleProfileSave = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${AUTH_API_URL}?action=update_client_profile`, {
+      const data = await apiFetch(`${AUTH_API_URL}?action=update_client_profile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -309,12 +311,14 @@ export default function App() {
           adresse_defaut: currentUser.adresse_defaut
         })
       });
-      const data = await res.json();
       if (data.success) {
         showToast("Votre profil de sécurité Goobol a été mis à jour.");
+      } else {
+        showToast(data.message || "Échec de la mise à jour du profil.");
       }
     } catch (err) {
-      showToast("Modifications enregistrées localement.");
+      console.error("Échec de la mise à jour du profil :", err.message);
+      showToast(`Erreur de connexion : ${err.message}`);
     }
   };
 
