@@ -6,6 +6,7 @@ import {
   Trash2, Eye, ShoppingBag, Truck, MapPin, 
   Upload, Save, AlertCircle, X, ArrowUpRight, Palette
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function DashboardVendeur() {
   // Navigation principale de la console
@@ -15,7 +16,7 @@ export default function DashboardVendeur() {
   const [successMsg, setSuccessMsg] = useState("");
 
   // Configuration de l'API
-  const API_URL = 'http://localhost/goobol_api/index.php';
+  const API_URL = API_ENDPOINTS.INDEX;
 
   // Session de l'utilisateur connecté
   const [vendorUser, setVendorUser] = useState(null);
@@ -70,7 +71,7 @@ export default function DashboardVendeur() {
     setLoading(true);
     try {
       // Étape A : On cherche la boutique associée à l'ID utilisateur
-      const responseBoutique = await fetch(`http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php?action=get_boutique&user_id=${user.id_user || user.id}`);
+      const responseBoutique = await fetch(`${API_ENDPOINTS.AUTH}?action=get_boutique&user_id=${user.id_user || user.id}`);
       const dataBoutique = await responseBoutique.json();
       
       let boutiqueId = null;
@@ -226,7 +227,7 @@ export default function DashboardVendeur() {
   const handleUpgradePlan = async (planName) => {
     setIsUpgrading(true);
     try {
-      await fetch(`http://localhost/goobol_api/auth_api.php?action=update_forfait`, {
+      await fetch(`${API_ENDPOINTS.AUTH}?action=update_forfait`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: vendorUser.id_user || vendorUser.id, forfait: planName })
@@ -244,7 +245,7 @@ export default function DashboardVendeur() {
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`http://localhost/goobol_api/auth_api.php?action=update_boutique`, {
+      const res = await fetch(`${API_ENDPOINTS.AUTH}?action=update_boutique`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

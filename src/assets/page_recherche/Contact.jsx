@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 
 // --- CONFIGURATION GEMINI API ---
-const apiKey = "AIzaSyBlbNan6y0xyzY2ZlQwd_naYwRCDoH8LwM"; // La clé est fournie par l'environnement d'exécution
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 // --- DONNÉES ET CONFIGURATION ---
 

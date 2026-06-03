@@ -5,6 +5,7 @@ import {
   Clock, Truck, CheckCircle2, AlertTriangle, LogOut, ShieldCheck,
   Star, Send, ShieldAlert, ArrowLeft, RefreshCw, Save
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 // =========================================================================
 // SOUS-COMPOSANT INTERACTIF : GESTION DE RECEPTION, QUALITE & LITIGES (AcheteurActions)
@@ -26,7 +27,7 @@ function AcheteurActions({ orderId, onBack, currentUser, themeColor = 'orange', 
   const [disputeCategory, setDisputeCategory] = useState("non_conforme");
   const [submitting, setSubmitting] = useState(false);
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/acheteur_action_api.php';
+  const API_URL = API_ENDPOINTS.ACHETEUR_ACTION;
 
   useEffect(() => {
     fetchOrderDetail();
@@ -275,7 +276,7 @@ export default function App() {
 
   const [orders, setOrders] = useState([]);
 
-  const API_URL = 'http://localhost/goobol_api/mon_compte_api.php';
+  const API_URL = API_ENDPOINTS.MON_COMPTE;
 
   useEffect(() => {
     fetchClientData();

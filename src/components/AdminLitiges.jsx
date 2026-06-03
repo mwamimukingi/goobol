@@ -5,6 +5,7 @@ import {
   RefreshCw, Palette, ShieldCheck, Scale, DollarSign, 
   MessageSquare, FileText, User, Store, ArrowRight, Gavel
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function AdminLitiges() {
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function AdminLitiges() {
   const [errorMsg, setErrorMsg] = useState("");
 
   // Configuration API
-  const LITIGES_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_litiges_api.php';
+  const LITIGES_API = API_ENDPOINTS.ADMIN_LITIGES;
 
   // États des données
   const [litiges, setLitiges] = useState([]);
@@ -22,6 +23,12 @@ export default function AdminLitiges() {
   const [statusFilter, setStatusFilter] = useState("Tous"); // Tous, ouvert, resolu_rembourse, resolu_paye
 
   useEffect(() => {
+    const session = localStorage.getItem('user_session');
+    if (!session) { window.location.href = '/login'; return; }
+    try {
+      const u = JSON.parse(session);
+      if (u.role !== 'super_admin' && u.role !== 'admin') { window.location.href = '/login'; return; }
+    } catch { window.location.href = '/login'; return; }
     fetchLitiges();
   }, []);
 

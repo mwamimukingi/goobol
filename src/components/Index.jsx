@@ -7,6 +7,7 @@ import {
   Lock, AlertCircle, HelpCircle, ArrowLeft, Trash2, 
   ShoppingBag, Save, Palette, LogIn
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function App() {
   // --- SYSTEME DE ROUTAGE INTERNE ---
@@ -26,8 +27,8 @@ export default function App() {
   });
 
   // --- CONFIGURATION API BACKEND ---
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/index.php';
-  const AUTH_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/auth_api.php';
+  const API_URL = API_ENDPOINTS.INDEX;
+  const AUTH_API_URL = API_ENDPOINTS.AUTH;
 
   // --- ETATS DE DONNÉES DE L'ACHETEUR ---
   const [products, setProducts] = useState([]);

@@ -5,6 +5,7 @@ import {
   Filter, AlertTriangle, CheckCircle2, XCircle, 
   ArrowUpDown, Tag, BarChart3, RefreshCw, Palette, ShieldCheck
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function AdminProduits() {
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function AdminProduits() {
   const [errorMsg, setErrorMsg] = useState("");
 
   // Configuration API
-  const ADMIN_PROD_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_produits_api.php';
+  const ADMIN_PROD_API = API_ENDPOINTS.ADMIN_PRODUITS;
 
   // États des données
   const [globalProducts, setGlobalProducts] = useState([]);
@@ -28,6 +29,12 @@ export default function AdminProduits() {
 
   // Charger les données de l'API au démarrage
   useEffect(() => {
+    const session = localStorage.getItem('user_session');
+    if (!session) { window.location.href = '/login'; return; }
+    try {
+      const u = JSON.parse(session);
+      if (u.role !== 'super_admin' && u.role !== 'admin') { window.location.href = '/login'; return; }
+    } catch { window.location.href = '/login'; return; }
     fetchAdminData();
   }, []);
 

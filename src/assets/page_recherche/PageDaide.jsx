@@ -9,7 +9,7 @@ import {
   Menu, Phone, ShoppingBag
 } from 'lucide-react';
 
-const apiKey = ""; // API Key gérée par l'environnement
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 // --- BASE DE CONNAISSANCES IA ÉTENDUE ---
 const GOOBOL_FULL_CONTEXT = `

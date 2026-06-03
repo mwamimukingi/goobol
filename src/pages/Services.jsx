@@ -5,6 +5,7 @@ import {
   User, MessageSquare, Send, ChevronDown, ChevronUp, 
   Phone, Mail, MapPin, CheckCircle2, AlertCircle, ArrowLeft, Menu
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi Elisée" } }) {
   const navigate = useNavigate(); // Déclaration de la fonction de navigation de react-router-dom
@@ -22,7 +23,7 @@ export default function Services({ currentUser = { id: 1, nom: "Mwami Mukingi El
     message: ""
   });
 
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/vendeur_pro_apii.php'; // Utilise l'API de support existante
+  const API_URL = API_ENDPOINTS.VENDEUR_PRO_SUPPORT;
 
   // --- COMPOSANT DE FAQ ---
   const faqData = [

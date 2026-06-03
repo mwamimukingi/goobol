@@ -6,6 +6,7 @@ import {
   ArrowUpRight, ArrowDownRight, Calendar, Palette, ChevronRight,
   ShieldCheck, HelpCircle
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function OwnerDashboard() {
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function OwnerDashboard() {
   const [timeRange, setTimeRange] = useState('year'); // month, quarter, year
   const [successMsg, setSuccessMsg] = useState("");
 
-  const OWNER_API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/owner_api.php';
+  const OWNER_API_URL = API_ENDPOINTS.OWNER;
 
   // --- STATISTIQUES MACRO-ÉCONOMIQUES (PROPRIÉTAIRE) ---
   const [financials, setFinancials] = useState({
@@ -30,6 +31,25 @@ export default function OwnerDashboard() {
   
   // Historique des dividendes et croissance mensuelle
   const [monthlyGrowth, setMonthlyGrowth] = useState([]);
+
+  // ================= AUTH GUARD =================
+  useEffect(() => {
+    const session = localStorage.getItem('user_session');
+    if (!session) {
+      window.location.href = '/login';
+      return;
+    }
+    try {
+      const userData = JSON.parse(session);
+      if (userData.role !== 'owner' && userData.role !== 'super_admin') {
+        window.location.href = '/login';
+        return;
+      }
+    } catch {
+      window.location.href = '/login';
+      return;
+    }
+  }, []);
 
   useEffect(() => {
     fetchOwnerMetrics();

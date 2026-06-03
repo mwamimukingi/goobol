@@ -5,6 +5,7 @@ import {
   X, Star, ArrowLeft, Globe, ChevronRight, ChevronLeft, Trash2, CheckCircle,
   ArrowUp, Sparkles, ShieldCheck, HelpCircle, Phone, Info, ShoppingBag
 } from 'lucide-react';
+import { API_ENDPOINTS } from './config/api.js';
 
 // Importation des vues séparées dans le dossier pages (Chemins d'importation certifiés et corrigés)
 import Login from './pages/LoginPage.jsx';
@@ -190,7 +191,7 @@ export default function Home() {
   const row2Ref = useRef(null);
 
   // --- POINT D'ACCÈS API UNIQUE ---
-  const API_URL = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/home_api.php';
+  const API_URL = API_ENDPOINTS.INDEX;
 
   // --- RÉCUPÉRATION DES DONNÉES DEPUIS L'API LOCAL ---
   useEffect(() => {

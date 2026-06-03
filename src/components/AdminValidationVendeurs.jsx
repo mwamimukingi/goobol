@@ -5,13 +5,14 @@ import {
   Search, AlertTriangle, FileText, DollarSign, 
   UserCheck, ShieldCheck, Mail, Phone, MapPin, Palette
 } from 'lucide-react';
+import { API_ENDPOINTS } from '../config/api.js';
 
 export default function AdminValidationVendeurs() {
   const [loading, setLoading] = useState(true);
   const [themeColor, setThemeColor] = useState('blue'); // Thème dynamique issu des paramètres
   const [successMsg, setSuccessMsg] = useState("");
 
-  const ADMIN_VENDEURS_API = 'http://mwami-mukingi-info-web-site.kesug.com/api_gloobol/admin_vendeurs_api.php';
+  const ADMIN_VENDEURS_API = API_ENDPOINTS.ADMIN_VENDEURS;
 
   // États des données
   const [pendingVendors, setPendingVendors] = useState([]);
@@ -19,6 +20,12 @@ export default function AdminValidationVendeurs() {
   const [selectedPlanFilter, setSelectedPlanFilter] = useState("Tous");
 
   useEffect(() => {
+    const session = localStorage.getItem('user_session');
+    if (!session) { window.location.href = '/login'; return; }
+    try {
+      const u = JSON.parse(session);
+      if (u.role !== 'super_admin' && u.role !== 'admin') { window.location.href = '/login'; return; }
+    } catch { window.location.href = '/login'; return; }
     fetchPendingVendors();
   }, []);
 
